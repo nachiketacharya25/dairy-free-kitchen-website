@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* "₹" alone would pull in an 84KB latin-ext font file; system fonts all have it. */
+@font-face {
+  font-family: "Rupee";
+  src: local("Helvetica Neue"), local("Roboto"), local("Segoe UI"), local("Arial");
+  unicode-range: U+20B9;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* DFK palette — taken from the logo roundel and the printed menu card. */
+@theme static {
+  --color-green: #294837;
+  --color-green-deep: #1b3025;
+  --color-green-soft: #3d6450;
+  --color-sage: #b7c4ad;
+  --color-cream: #f5f1e8;
+  --color-paper: #fbf9f4;
+  --color-ink: #1b1d19;
+  --color-muted: #5c6157;
+  --color-line: #ddd7ca;
+  --color-chili: #a8401c;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --font-sans: Rupee, var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: Rupee, var(--font-cormorant), ui-serif, Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--color-green);
+    color: var(--color-cream);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-chili);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  /* Cormorant defaults to old-style figures; prices need lining ones (composes with tabular-nums). */
+  h1, h2, h3, .font-display {
+    --tw-numeric-figure: lining-nums;
+    font-variant-numeric: lining-nums;
+  }
 }
+
+@layer components {
+  /* The double rule border from the DFK menu card. */
+  .menu-frame {
+    position: relative;
+    border: 1px solid color-mix(in oklab, var(--color-green) 55%, transparent);
+    outline: 1px solid color-mix(in oklab, var(--color-green) 55%, transparent);
+    outline-offset: 5px;
+  }
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .small-caps {
+    font-family: var(--font-display);
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+  }
+  /* Film-grain overlay for photography — subtle realism, no extra requests. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Content is visible without JS; motion only enhances it. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Native <dialog> sheets: browser handles focus trap, Esc and inert background.
+   Enter/exit animate with @starting-style; older browsers simply skip the motion. */
+html:has(dialog[open]) { overflow: hidden; }
+dialog.sheet {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  transition: translate 0.5s var(--ease-out-expo), opacity 0.35s ease, overlay 0.5s allow-discrete, display 0.5s allow-discrete;
+}
+dialog.sheet::backdrop {
+  background: rgb(14 24 18 / 0);
+  transition: background-color 0.4s ease, overlay 0.5s allow-discrete, display 0.5s allow-discrete;
+}
+dialog.sheet[open]::backdrop { background: rgb(14 24 18 / 0.5); }
+@starting-style { dialog.sheet[open]::backdrop { background: rgb(14 24 18 / 0); } }
+
+dialog.sheet-bottom { inset: auto 0 0 0; width: 100%; translate: 0 100%; }
+dialog.sheet-bottom[open] { translate: 0 0; }
+@starting-style { dialog.sheet-bottom[open] { translate: 0 100%; } }
+
+dialog.sheet-right { inset: 0 0 0 auto; height: 100dvh; width: min(28rem, 100vw); translate: 100% 0; }
+dialog.sheet-right[open] { translate: 0 0; }
+@starting-style { dialog.sheet-right[open] { translate: 100% 0; } }
+
+dialog.sheet-full { inset: 0; width: 100vw; height: 100dvh; opacity: 0; }
+dialog.sheet-full[open] { opacity: 1; }
+@starting-style { dialog.sheet-full[open] { opacity: 0; } }
+
+/* Body copy inside policy pages. */
+.legal-prose ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
+.legal-prose ul.list-none { list-style: none; padding-left: 0; }
+.legal-prose a { color: var(--color-green); text-decoration: underline; text-underline-offset: 4px; }
+.legal-prose h3 { font-family: var(--font-sans); font-size: 1.05rem; font-weight: 600; color: var(--color-green-deep); letter-spacing: 0; }
+.legal-prose table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.legal-prose th, .legal-prose td { border-bottom: 1px solid var(--color-line); padding: 0.6rem 0.5rem; text-align: left; vertical-align: top; }
+.legal-prose th { font-weight: 600; color: var(--color-green-deep); }

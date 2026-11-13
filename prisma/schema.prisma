@@ -1,0 +1,274 @@
+// Future data model for DFK direct ordering + admin. NOT connected yet:
+// the live site reads src/content/*.ts. When the admin is built, install
+// `prisma` + `@prisma/client`, set DATABASE_URL, run `prisma migrate dev`,
+// and seed from src/content/menu.ts.
+//
+// Rules: money in paise (integers), no card data ever stored (payment provider
+// references only), soft "available" flags instead of deletes for menu items.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id           String         @id @default(cuid())
+  name         String
+  phone        String
+  whatsapp     String?
+  email        String?
+  addressLine  String
+  locality     String
+  city         String
+  region       String
+  postalCode   String
+  fssaiLicense String?
+  instagramUrl String?
+  zomatoUrl    String?
+  hours        OpeningHours[]
+  categories   MenuCategory[]
+  orders       Order[]
+  promotions   Promotion[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model OpeningHours {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  dayOfWeek    Int // 0 = Sunday
+  opens        String // "11:00"
+  closes       String // "23:00"
+
+  @@index([restaurantId, dayOfWeek])
+}
+
+model MenuCategory {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  slug         String
+  name         String
+  position     Int        @default(0)
+  items        MenuItem[]
+
+  @@unique([restaurantId, slug])
+  @@index([restaurantId, position])
+}
+
+model MenuItem {
+  id             String          @id @default(cuid())
+  categoryId     String
+  category       MenuCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  slug           String          @unique
+  name           String
+  description    String?
+  pricePaise     Int? // null = price on request
+  ingredients    String[]
+  allergens      String[] // only allergens the restaurant has confirmed
+  crossContact   String?
+  dietaryTags    String[]
+  variants       String[]
+  sizes          String[]
+  customizations String[]
+  available      Boolean         @default(true)
+  featured       Boolean         @default(false)
+  preorder       Boolean         @default(false)
+  seasonal       Boolean         @default(false)
+  position       Int             @default(0)
+  images         MenuItemImage[]
+  orderItems     OrderItem[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([categoryId, position])
+  @@index([featured])
+}
+
+model MenuItemImage {
+  id         String   @id @default(cuid())
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  url        String // object storage / CDN URL
+  alt        String
+  width      Int
+  height     Int
+  position   Int      @default(0)
+
+  @@index([menuItemId, position])
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String    @unique
+  email     String?
+  addresses Address[]
+  orders    Order[]
+  createdAt DateTime  @default(now())
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  line1      String
+  line2      String?
+  landmark   String?
+  city       String
+  postalCode String
+  orders     Order[]
+
+  @@index([customerId])
+}
+
+enum OrderStatus {
+  NEW
+  ACCEPTED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum Fulfilment {
+  DELIVERY
+  PICKUP
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  number            Int           @unique @default(autoincrement())
+  restaurantId      String
+  restaurant        Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId        String
+  customer          Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  addressId         String?
+  address           Address?      @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  fulfilment        Fulfilment
+  status            OrderStatus   @default(NEW)
+  paymentStatus     PaymentStatus @default(PENDING)
+  // Payment provider references only (e.g. Razorpay order/payment ids). Never card data.
+  providerOrderId   String?       @unique
+  providerPaymentId String?       @unique
+  subtotalPaise     Int
+  taxPaise          Int           @default(0)
+  deliveryPaise     Int           @default(0)
+  discountPaise     Int           @default(0)
+  totalPaise        Int
+  notes             String?
+  idempotencyKey    String        @unique // blocks duplicate submissions
+  items             OrderItem[]
+  promotionId       String?
+  promotion         Promotion?    @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([restaurantId, status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String
+  menuItem       MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  nameSnapshot   String // name/price at time of order
+  unitPricePaise Int
+  quantity       Int
+  variant        String?
+
+  @@index([orderId])
+}
+
+model Reservation {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  partySize Int
+  startsAt  DateTime
+  status    String   @default("REQUESTED")
+  createdAt DateTime @default(now())
+
+  @@index([startsAt])
+}
+
+model Promotion {
+  id             String     @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  code           String     @unique
+  title          String
+  terms          String
+  percentOff     Int?
+  amountOffPaise Int?
+  startsAt       DateTime
+  endsAt         DateTime
+  active         Boolean    @default(true)
+  orders         Order[]
+
+  @@index([active, startsAt, endsAt])
+}
+
+// Only genuine, attributable reviews (e.g. imported with source + permission).
+model Review {
+  id        String   @id @default(cuid())
+  source    String // "Google", "Zomato"
+  sourceUrl String
+  author    String
+  rating    Int?
+  text      String
+  postedAt  DateTime
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([approved, postedAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String // argon2id; never plain text, no hardcoded admin
+  role         AdminRole      @default(STAFF)
+  sessions     AdminSession[]
+  createdAt    DateTime       @default(now())
+  lastLoginAt  DateTime?
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
