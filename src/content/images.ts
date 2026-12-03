@@ -36,3 +36,11 @@ export const photos = {
 
 export const logo = { src: '/images/logo.png', width: 226, height: 226 };
 export const printedMenu = { src: '/images/printed-menu.jpg', width: 898, height: 1600 };
+
+// Background-removed versions (scripts/cutout-images.mjs). Falls back to the photo.
+import cutouts from './cutouts.json';
+export const cutoutOf = (photo: Photo): Photo => {
+  const c = (cutouts as Record<string, Omit<Photo, 'alt'>>)[photo.src.slice('/images/'.length, -'.jpg'.length)];
+  return c ? { ...c, alt: photo.alt } : photo;
+};
+export const hasCutout = (photo: Photo) => cutoutOf(photo) !== photo;

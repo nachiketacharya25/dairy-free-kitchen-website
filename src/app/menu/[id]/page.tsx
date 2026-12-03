@@ -68,16 +68,20 @@ export default async function MenuItemPage({ params }: PageProps<'/menu/[id]'>) 
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-6">
           <TiltCard>
-            <div className="menu-frame relative bg-paper p-2">
+            <div className="group relative isolate overflow-hidden border-2 border-green-deep bg-sage">
               <StatusBadges item={item} />
-              <DishImage item={item} preload sizes="(min-width: 1024px) 48vw, 100vw" className="aspect-[4/3.4]" />
+              <p aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 text-center font-display text-[clamp(5rem,15vw,12rem)] leading-[0.8] text-cream/70">
+                {item.name.split(' ').slice(-1)[0]}
+              </p>
+              <DishImage item={item} preload sizes="(min-width: 1024px) 48vw, 100vw" className="z-10 aspect-[4/3.6] !bg-transparent" />
+              {item.price !== null && <span className="sticker absolute bottom-4 right-4 z-20 w-24 bg-chili text-3xl text-cream">{formatPrice(item.price)}</span>}
             </div>
           </TiltCard>
         </div>
 
         <div className="lg:col-span-6">
           <p className="eyebrow text-green-soft">{categoryName(item.category)}</p>
-          <h1 className="mt-3 text-[clamp(2.6rem,6vw,4.4rem)] leading-[0.98] text-green-deep">{item.name}</h1>
+          <h1 className="mt-3 text-[clamp(3rem,7vw,6rem)] leading-[0.86] text-green-deep">{item.name}</h1>
           <p className={`mt-4 tabular-nums ${item.price === null ? 'text-muted' : 'font-display text-4xl text-ink'}`}>{formatPrice(item.price)}</p>
           {item.description && <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80">{item.description}</p>}
 

@@ -1,0 +1,107 @@
+{
+  "almond-fudgy-brownie": {
+    "src": "/images/cutouts/almond-fudgy-brownie.webp",
+    "width": 1100,
+    "height": 786
+  },
+  "banana-chocochip-loaf": {
+    "src": "/images/cutouts/banana-chocochip-loaf.webp",
+    "width": 1100,
+    "height": 764
+  },
+  "biscoff-cheesecake-jar": {
+    "src": "/images/cutouts/biscoff-cheesecake-jar.webp",
+    "width": 1036,
+    "height": 1100
+  },
+  "biscoff-tiramisu": {
+    "src": "/images/cutouts/biscoff-tiramisu.webp",
+    "width": 1100,
+    "height": 536
+  },
+  "blueberry-cheesecake-jar": {
+    "src": "/images/cutouts/blueberry-cheesecake-jar.webp",
+    "width": 1073,
+    "height": 1100
+  },
+  "chilli-oil-garlic": {
+    "src": "/images/cutouts/chilli-oil-garlic.webp",
+    "width": 1100,
+    "height": 662
+  },
+  "choco-chip-cookies": {
+    "src": "/images/cutouts/choco-chip-cookies.webp",
+    "width": 1100,
+    "height": 655
+  },
+  "classic-arrabbiata": {
+    "src": "/images/cutouts/classic-arrabbiata.webp",
+    "width": 1003,
+    "height": 1100
+  },
+  "creamy-alfredo": {
+    "src": "/images/cutouts/creamy-alfredo.webp",
+    "width": 1090,
+    "height": 1100
+  },
+  "creamy-herb-tofu-wrap": {
+    "src": "/images/cutouts/creamy-herb-tofu-wrap.webp",
+    "width": 1100,
+    "height": 552
+  },
+  "crisp-tofu-fritters": {
+    "src": "/images/cutouts/crisp-tofu-fritters.webp",
+    "width": 1100,
+    "height": 982
+  },
+  "crispy-chili-tofu-wrap": {
+    "src": "/images/cutouts/crispy-chili-tofu-wrap.webp",
+    "width": 1100,
+    "height": 593
+  },
+  "fudgy-brownie": {
+    "src": "/images/cutouts/fudgy-brownie.webp",
+    "width": 1100,
+    "height": 853
+  },
+  "mango-cheesecake-jar": {
+    "src": "/images/cutouts/mango-cheesecake-jar.webp",
+    "width": 1086,
+    "height": 1100
+  },
+  "mango-milkshake": {
+    "src": "/images/cutouts/mango-milkshake.webp",
+    "width": 1100,
+    "height": 978
+  },
+  "ny-baked-blueberry-cheesecake": {
+    "src": "/images/cutouts/ny-baked-blueberry-cheesecake.webp",
+    "width": 1100,
+    "height": 557
+  },
+  "signature-potato-wedges": {
+    "src": "/images/cutouts/signature-potato-wedges.webp",
+    "width": 1100,
+    "height": 663
+  },
+  "tofu-kathi-roll": {
+    "src": "/images/cutouts/tofu-kathi-roll.webp",
+    "width": 1100,
+    "height": 670
+  },
+  "tofu-tikka": {
+    "src": "/images/cutouts/tofu-tikka.webp",
+    "width": 1100,
+    "height": 1086
+  },
+  "vegan-frappe": {
+    "src": "/images/cutouts/vegan-frappe.webp",
+    "width": 839,
+    "height": 1100
+  },
+  "vegan-pineapple-cake": {
+    "src": "/images/cutouts/vegan-pineapple-cake.webp",
+    "width": 1100,
+    "height": 1085
+  }
+}

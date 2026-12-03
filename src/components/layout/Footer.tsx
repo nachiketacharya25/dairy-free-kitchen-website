@@ -19,7 +19,7 @@ export function Footer() {
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
             <Logo tone="light" size={52} />
-            <p className="mt-6 max-w-xs font-display text-2xl italic leading-snug text-cream/90">{site.tagline}</p>
+            <p className="mt-6 max-w-xs script text-2xl leading-snug text-cream/90">{site.tagline}</p>
           </div>
 
           <nav aria-label="Footer" className="md:col-span-2">

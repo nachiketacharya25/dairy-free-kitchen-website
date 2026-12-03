@@ -26,19 +26,19 @@ export function DishCard({ item, priority = false }: { item: MenuItem; priority?
   const tags = item.dietaryTags.filter((t) => t !== 'vegan' && t !== 'dairy-free');
   return (
     <TiltCard className="h-full">
-      <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-paper shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(27,48,37,0.45)]">
+      <article className="group relative flex h-full flex-col overflow-hidden border-2 border-green-deep bg-paper transition-shadow duration-300 hover:shadow-[6px_6px_0_var(--color-green-deep)]">
         <div className="relative">
           <StatusBadges item={item} />
           <DishImage item={item} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 90vw" className={`aspect-[4/3.4] ${!item.available ? 'grayscale' : ''}`} preload={priority} />
         </div>
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-2xl leading-tight text-green-deep">
-              <Link href={`/menu/${item.id}`} className="after:absolute after:inset-0 after:z-0 after:rounded-[1.25rem] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chili">
+            <h3 className="text-3xl leading-[0.92] text-green-deep">
+              <Link href={`/menu/${item.id}`} className="after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chili">
                 {item.name}
               </Link>
             </h3>
-            <p className={`shrink-0 tabular-nums ${item.price === null ? 'text-xs text-muted' : 'font-semibold text-ink'}`}>{formatPrice(item.price)}</p>
+            <p className={`shrink-0 tabular-nums ${item.price === null ? 'text-xs text-muted' : 'font-display text-2xl text-chili'}`}>{formatPrice(item.price)}</p>
           </div>
           {item.description && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{item.description}</p>}
           {tags.length > 0 && (

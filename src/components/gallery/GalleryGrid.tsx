@@ -103,7 +103,7 @@ export function GalleryGrid() {
                 <div className="relative h-full max-h-[78dvh] w-full">
                   <Image src={current.photo.src} alt={current.photo.alt} fill sizes="100vw" className="object-contain" />
                 </div>
-                <figcaption className="font-display text-2xl italic">{current.caption}</figcaption>
+                <figcaption className="script text-2xl">{current.caption}</figcaption>
               </motion.figure>
             )}
           </AnimatePresence>

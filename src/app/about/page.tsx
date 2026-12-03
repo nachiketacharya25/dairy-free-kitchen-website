@@ -69,7 +69,7 @@ export default function AboutPage() {
         <LeafSprig className="pointer-events-none absolute right-0 top-10 w-64 text-green/20 lg:w-96" flip />
         <Reveal className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <p data-reveal className="eyebrow text-green-soft">Philosophy</p>
-          <h2 data-reveal id="philosophy-title" className="mt-6 font-display text-[clamp(2.2rem,5vw,3.8rem)] italic leading-tight text-green-deep">
+          <h2 data-reveal id="philosophy-title" className="mt-6 script text-[clamp(2.2rem,5vw,3.8rem)] leading-tight text-green-deep">
             “{site.tagline}”
           </h2>
           <p data-reveal className="mx-auto mt-6 max-w-xl text-muted">The line printed at the top of our menu card. Everything below it follows from it.</p>

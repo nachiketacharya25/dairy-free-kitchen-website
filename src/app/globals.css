@@ -7,29 +7,53 @@
   unicode-range: U+20B9;
 }
 
-/* DFK palette — taken from the logo roundel and the printed menu card. */
+/* Draft 2 "Poster Kitchen": matcha + cream, flat colour, poster type.
+   Token names match draft 1 so every page re-skins from here. */
 @theme static {
-  --color-green: #294837;
-  --color-green-deep: #1b3025;
-  --color-green-soft: #3d6450;
-  --color-sage: #b7c4ad;
-  --color-cream: #f5f1e8;
-  --color-paper: #fbf9f4;
-  --color-ink: #1b1d19;
-  --color-muted: #5c6157;
-  --color-line: #ddd7ca;
-  --color-chili: #a8401c;
+  --color-green: #4c6a2c;
+  --color-green-deep: #22331a;
+  --color-green-soft: #6f8a47;
+  --color-matcha: #6f8a47;
+  --color-sage: #c3d19a;
+  --color-cream: #f3ecdd;
+  --color-paper: #f8f3e7;
+  --color-ink: #141a0e;
+  --color-muted: #5a614c;
+  --color-line: #d8d0b8;
+  --color-chili: #c8402b;
+  --color-butter: #edc95a;
+  --color-berry: #d9344a;
+  /* The active dish's colour world (see WorldProvider + [data-world] below). */
+  --color-world: var(--world-bg);
+  --color-on-world: var(--world-fg);
+  --color-pop: var(--world-pop);
+  --color-world-ink: var(--world-ink);
 
-  --font-sans: Rupee, var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: Rupee, var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-sans: Rupee, var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: Rupee, var(--font-poster), Impact, "Arial Narrow", sans-serif;
+  --font-script: var(--font-serif), ui-serif, Georgia, serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-marquee: marquee 40s linear infinite;
+  --animate-spin-slow: spin 18s linear infinite;
 
   @keyframes marquee {
     to { transform: translateX(-50%); }
   }
 }
+
+:root {
+  --world-bg: #6f8a47;
+  --world-fg: #f3ecdd;
+  --world-pop: #d9344a;
+  --world-ink: #10140b; /* small text on the world colour */
+}
+:root[data-world="arrabbiata"] { --world-bg: #edc95a; --world-fg: #22331a; --world-pop: #c8402b; --world-ink: #141a0e; }
+:root[data-world="wrap"] { --world-bg: #b8371f; --world-fg: #f6e3a8; --world-pop: #edc95a; --world-ink: #fff3d6; }
+@property --world-bg { syntax: "<color>"; inherits: true; initial-value: #6f8a47; }
+@property --world-fg { syntax: "<color>"; inherits: true; initial-value: #f3ecdd; }
+@property --world-pop { syntax: "<color>"; inherits: true; initial-value: #d9344a; }
+:root { transition: --world-bg 0.7s ease, --world-fg 0.7s ease, --world-pop 0.7s ease; }
 
 @layer base {
   html {
@@ -42,26 +66,30 @@
     font-family: var(--font-sans);
   }
   ::selection {
-    background: var(--color-green);
-    color: var(--color-cream);
+    background: var(--color-green-deep);
+    color: var(--color-butter);
   }
   :focus-visible {
-    outline: 2px solid var(--color-chili);
+    outline: 3px solid var(--color-chili);
     outline-offset: 3px;
     border-radius: 2px;
   }
-  h1, h2, h3 {
+  h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
     text-wrap: balance;
+    font-style: normal;
+  }
+  /* The serif-italic accent word that sits against the poster type. */
+  h1 em, h2 em, h3 em, .script {
+    font-family: var(--font-script);
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: -0.01em;
   }
   p { text-wrap: pretty; }
-  /* Cormorant defaults to old-style figures; prices need lining ones (composes with tabular-nums). */
-  h1, h2, h3, .font-display {
-    --tw-numeric-figure: lining-nums;
-    font-variant-numeric: lining-nums;
-  }
 }
 
 @layer components {
@@ -81,9 +109,22 @@
   }
   .small-caps {
     font-family: var(--font-display);
-    font-variant: small-caps;
     letter-spacing: 0.04em;
   }
+  /* Round price sticker, as on the poster refs. */
+  .sticker {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    line-height: 1;
+    rotate: -8deg;
+  }
+  /* Hard offset shadow: print, not glass. */
+  .press { box-shadow: 5px 5px 0 var(--color-green-deep); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
   /* Film-grain overlay for photography — subtle realism, no extra requests. */
   .grain::after {
     content: "";
@@ -142,7 +183,11 @@ dialog.sheet-full[open] { opacity: 1; }
 .legal-prose ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
 .legal-prose ul.list-none { list-style: none; padding-left: 0; }
 .legal-prose a { color: var(--color-green); text-decoration: underline; text-underline-offset: 4px; }
-.legal-prose h3 { font-family: var(--font-sans); font-size: 1.05rem; font-weight: 600; color: var(--color-green-deep); letter-spacing: 0; }
+.legal-prose h3 { font-family: var(--font-sans); text-transform: none; font-size: 1.05rem; font-weight: 600; color: var(--color-green-deep); letter-spacing: 0; }
 .legal-prose table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .legal-prose th, .legal-prose td { border-bottom: 1px solid var(--color-line); padding: 0.6rem 0.5rem; text-align: left; vertical-align: top; }
 .legal-prose th { font-weight: 600; color: var(--color-green-deep); }
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.85; rotate: -4deg; }
+}

@@ -1,24 +1,28 @@
-import { Hero } from '@/components/home/Hero';
-import { QuickActions } from '@/components/home/QuickActions';
-import { BrandIntro } from '@/components/home/BrandIntro';
-import { SignatureStrip } from '@/components/home/SignatureStrip';
-import { GalleryRing } from '@/components/home/GalleryRing';
+import { HeroPoster } from '@/components/home/HeroPoster';
+import { Journey } from '@/components/home/Journey';
+import { PickFighter } from '@/components/home/PickFighter';
+import { Signatures } from '@/components/home/Signatures';
+import { SpinPick } from '@/components/home/SpinPick';
 import { OrderBand } from '@/components/home/OrderBand';
 import { LocationBlock } from '@/components/home/LocationBlock';
 import { Marquee } from '@/components/motion/Marquee';
-import { menu } from '@/content/menu';
+import { StageMount } from '@/components/three/StageMount';
+import { site } from '@/content/site';
+
+const tape = [...site.tagline.split(' · '), `${site.address.locality}, ${site.address.city}`, 'No cows were bothered'];
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <QuickActions />
-      <div aria-hidden className="mt-20 border-y border-line py-6 font-display text-4xl italic text-green-deep/80 sm:text-5xl">
-        <Marquee items={menu.filter((m) => m.price !== null).slice(0, 14).map((m) => m.name)} />
+      <StageMount />
+      <HeroPoster />
+      <div aria-hidden className="relative z-10 -my-3 -rotate-1 scale-x-105 bg-green-deep py-3 font-display text-2xl uppercase tracking-wide text-butter sm:text-3xl">
+        <Marquee items={tape} />
       </div>
-      <BrandIntro />
-      <SignatureStrip />
-      <GalleryRing />
+      <Journey />
+      <PickFighter />
+      <Signatures />
+      <SpinPick />
       <OrderBand />
       <LocationBlock />
     </>

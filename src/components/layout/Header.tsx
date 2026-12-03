@@ -95,7 +95,7 @@ export function Header() {
               href={l.href}
               onClick={() => setMenuOpen(false)}
               aria-current={pathname === l.href ? 'page' : undefined}
-              className="border-b border-cream/15 py-4 font-display text-4xl aria-[current=page]:italic aria-[current=page]:text-sage"
+              className="border-b border-cream/15 py-4 font-display text-4xl aria-[current=page]:text-butter"
             >
               {l.label}
             </Link>
