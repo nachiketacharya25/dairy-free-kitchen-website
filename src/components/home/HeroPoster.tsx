@@ -61,9 +61,6 @@ export function HeroPoster() {
       {/* where the drink stands */}
       <div data-stage data-rot="0.12,-0.5,0.1" className="absolute bottom-[16%] right-[3%] h-[46svh] w-[46vw] md:bottom-auto md:right-[13%] md:top-[54%] md:h-[66svh] md:w-[28vw] md:-translate-y-1/2" />
 
-      <p className="absolute bottom-24 right-4 z-10 hidden max-w-[11rem] text-right text-xs font-semibold uppercase tracking-[0.18em] text-green-deep md:bottom-10 md:right-10 md:block">
-        Scroll. The drink comes with you.
-      </p>
     </section>
   );
 }

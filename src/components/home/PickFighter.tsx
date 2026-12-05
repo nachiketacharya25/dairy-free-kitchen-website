@@ -17,7 +17,7 @@ export function PickFighter() {
       </p>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <h2 id="pick-title" className="text-[clamp(3.4rem,9vw,8rem)] leading-[0.84]">
-          Pick your <em>fighter</em>
+          Three house <em>favourites</em>
         </h2>
 
         <div className="mt-10 grid items-center gap-8 md:grid-cols-[1fr_1.1fr_1fr]">

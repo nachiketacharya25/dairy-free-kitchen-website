@@ -10,7 +10,7 @@ export function OrderBand() {
         <div>
           <p className="eyebrow text-sage">Order</p>
           <SplitHeading id="order-band-title" className="mt-3 text-[clamp(2.8rem,6vw,4.8rem)] leading-[0.98]">
-            Hungry? We&apos;re a tap away.
+            Three ways to order.
           </SplitHeading>
           <p className="mt-6 max-w-md text-cream/75">
             Get delivery through Zomato, or send your order straight to the kitchen on WhatsApp. Build a list from the menu and we&apos;ll pre-fill the message for you.

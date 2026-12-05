@@ -1,30 +1,17 @@
 'use client';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, useTexture } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import { IcedTea } from './IcedTea';
 import { ArrabbiataBowl } from './ArrabbiataBowl';
+import { CrispyTofuWrap } from './CrispyTofuWrap';
 import { useWorld } from '@/components/world/WorldProvider';
 import type { World } from '@/components/world/fighters';
-import { cutoutOf, photos } from '@/content/images';
 
 // One fixed, click-through canvas over the page. The model travels between the
 // DOM elements marked [data-stage] (optional data-rot="x,y,z") as you scroll:
 // it sits on whichever anchor is at mid-screen and glides to the next one.
-
-const wrapCut = cutoutOf(photos.chiliTofuWrap);
-
-function WrapCard() {
-  const map = useTexture(wrapCut.src);
-  const w = 3.1;
-  return (
-    <mesh rotation={[0, 0, -0.12]}>
-      <planeGeometry args={[w, (w * wrapCut.height) / wrapCut.width]} />
-      <meshBasicMaterial map={map} transparent toneMapped={false} />
-    </mesh>
-  );
-}
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const FOV = 30;
@@ -63,7 +50,7 @@ function Rig({ still }: { still: boolean }) {
     const px = lerp(a.r.left + a.r.width / 2, b.r.left + b.r.width / 2, t);
     const py = lerp(a.r.top + a.r.height / 2, b.r.top + b.r.height / 2, t);
     const h = lerp(Math.min(a.r.height, a.r.width * 1.6), Math.min(b.r.height, b.r.width * 1.6), t);
-    const flat = shown !== 'tea'; // the bowl and the photo card keep facing the viewer
+    const flat = shown !== 'tea'; // the bowl and the wrap keep facing the viewer and turn on their own
 
     // model swap: shrink + spin out, swap, spin in
     if (shown !== world) {
@@ -76,7 +63,7 @@ function Rig({ still }: { still: boolean }) {
     const tx = (px - size.width / 2) * u;
     const ty = -(py - mid) * u + (still ? 0 : Math.sin(time * 1.1) * 0.04);
     const ts = ((h * u) / 2) * (0.25 + 0.75 * kk);
-    const spin = (flat ? 0 : window.scrollY * 0.0016 + time * 0.12) + (shown === 'wrap' ? 0 : (1 - kk) * Math.PI * 2);
+    const spin = (flat ? 0 : window.scrollY * 0.0016 + time * 0.12) + (1 - kk) * Math.PI * 2;
     const amt = flat ? 0.18 : 1;
     const rx = lerp(a.rot[0], b.rot[0], t) * amt - state.pointer.y * 0.12;
     const ry = lerp(a.rot[1], b.rot[1], t) * amt + spin + state.pointer.x * 0.25;
@@ -94,11 +81,7 @@ function Rig({ still }: { still: boolean }) {
     <group ref={group} visible={false}>
       {shown === 'tea' && <IcedTea />}
       {shown === 'arrabbiata' && <ArrabbiataBowl still={still} />}
-      {shown === 'wrap' && (
-        <Suspense fallback={null}>
-          <WrapCard />
-        </Suspense>
-      )}
+      {shown === 'wrap' && <CrispyTofuWrap still={still} />}
     </group>
   );
 }
@@ -120,6 +103,9 @@ export default function Stage() {
           <Lightformer form="rect" intensity={1.5} position={[-5, 1, 2]} scale={[3, 6, 1]} />
           <Lightformer form="ring" intensity={1.2} position={[0, -3, 5]} scale={4} />
           <Lightformer form="rect" intensity={0.8} color="#f3ecdd" position={[0, 0, -6]} scale={[12, 12, 1]} />
+          {/* tall strip lights: the vertical highlights you see on glass in a studio shot */}
+          <Lightformer form="rect" intensity={6} position={[-2.6, 0, 3]} rotation-y={Math.PI / 5} scale={[0.35, 9, 1]} />
+          <Lightformer form="rect" intensity={4} position={[2.8, 0, 2.5]} rotation-y={-Math.PI / 5} scale={[0.25, 9, 1]} />
         </Environment>
         <Rig still={still} />
       </Canvas>

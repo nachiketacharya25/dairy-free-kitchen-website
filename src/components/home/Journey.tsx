@@ -26,7 +26,7 @@ export function Journey() {
         </Reveal>
         <div className="relative">
           <div data-stage data-rot="0.2,0.9,-0.28" className="mx-auto h-[44svh] w-[70%] md:h-[62svh]" />
-          <FighterTag className="relative mt-4 md:absolute md:bottom-6 md:left-0 md:mt-0" />
+          <FighterTag className="relative mt-4" />
         </div>
       </div>
 

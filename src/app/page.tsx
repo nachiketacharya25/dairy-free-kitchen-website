@@ -9,7 +9,7 @@ import { Marquee } from '@/components/motion/Marquee';
 import { StageMount } from '@/components/three/StageMount';
 import { site } from '@/content/site';
 
-const tape = [...site.tagline.split(' · '), `${site.address.locality}, ${site.address.city}`, 'No cows were bothered'];
+const tape = [...site.tagline.split(' · '), `${site.address.locality}, ${site.address.city}`];
 
 export default function Home() {
   return (

@@ -70,10 +70,12 @@ export default async function MenuItemPage({ params }: PageProps<'/menu/[id]'>) 
           <TiltCard>
             <div className="group relative isolate overflow-hidden border-2 border-green-deep bg-sage">
               <StatusBadges item={item} />
-              <p aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 text-center font-display text-[clamp(5rem,15vw,12rem)] leading-[0.8] text-cream/70">
-                {item.name.split(' ').slice(-1)[0]}
-              </p>
-              <DishImage item={item} preload sizes="(min-width: 1024px) 48vw, 100vw" className="z-10 aspect-[4/3.6] !bg-transparent" />
+              {item.image && (
+                <p aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 text-center font-display text-[clamp(5rem,15vw,12rem)] leading-[0.8] text-cream/70">
+                  {item.name.split(' ').slice(-1)[0]}
+                </p>
+              )}
+              <DishImage item={item} preload sizes="(min-width: 1024px) 48vw, 100vw" className={`z-10 aspect-[4/3.6] ${item.image ? '!bg-transparent' : ''}`} />
               {item.price !== null && <span className="sticker absolute bottom-4 right-4 z-20 w-24 bg-chili text-3xl text-cream">{formatPrice(item.price)}</span>}
             </div>
           </TiltCard>

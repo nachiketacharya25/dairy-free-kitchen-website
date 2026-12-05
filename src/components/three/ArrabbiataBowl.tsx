@@ -1,95 +1,94 @@
 'use client';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { Scatter } from './Scatter';
+import { jitter, speckleTexture } from './materials';
 
-// Hand-built bowl of Classic Arrabbiata: penne in tomato sauce, black olives and
-// herbs (as in the kitchen's photo). Fits a 2-unit-wide box centred on the origin.
+// Hand-built bowl of Classic Arrabbiata: penne rigate in a chunky tomato sauce,
+// black olives, torn basil and chilli flakes, in a speckled stoneware bowl.
+// Fits a 2-unit-wide box centred on the origin.
 const v = (x: number, y: number) => new THREE.Vector2(x, y);
-const bowlProfile = [v(0, -0.35), v(0.5, -0.35), v(0.8, -0.2), v(1.0, 0.2), v(1.02, 0.3), v(0.97, 0.3), v(0.78, -0.12), v(0.48, -0.27), v(0, -0.27)];
+const bowlProfile = [v(0, -0.35), v(0.5, -0.35), v(0.8, -0.2), v(1.0, 0.2), v(1.02, 0.29), v(0.97, 0.3), v(0.78, -0.12), v(0.48, -0.27), v(0, -0.27)];
+const top = (r: number) => 0.06 + 0.26 * (1 - r * r); // height of the pile at radius r
 
-// Small seeded RNG so the pile is identical on every load.
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// One penne: an open tube, sheared so both ends are cut on the diagonal.
+// Penne rigate: a ridged open tube, sheared so both ends are cut on the diagonal.
 function penneGeometry(L = 0.34, R = 0.056) {
-  const g = new THREE.CylinderGeometry(R, R, L, 14, 3, true);
+  const g = new THREE.CylinderGeometry(R, R, L, 40, 4, true);
   const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + p.getX(i) * 0.9);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const z = p.getZ(i);
+    const f = 1 + 0.035 * Math.cos(Math.atan2(z, x) * 18);
+    p.setXYZ(i, x * f, p.getY(i) + x * 0.9, z * f);
+  }
   g.computeVertexNormals();
   return g;
 }
 
-function speckle() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#efe8d8';
-  g.fillRect(0, 0, 256, 256);
-  const r = rng(7);
-  for (let i = 0; i < 500; i++) {
-    g.fillStyle = `rgba(70,60,45,${0.15 + r() * 0.4})`;
-    g.beginPath();
-    g.arc(r() * 256, r() * 256, 0.4 + r() * 1.2, 0, 7);
-    g.fill();
+// A torn basil leaf, cupped along its midrib.
+function leafGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.1);
+  s.bezierCurveTo(0.055, -0.06, 0.06, 0.04, 0, 0.11);
+  s.bezierCurveTo(-0.06, 0.04, -0.055, -0.06, 0, -0.1);
+  const g = new THREE.ShapeGeometry(s, 10);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const y = p.getY(i);
+    p.setZ(i, x * x * 9 - y * y * 1.2);
   }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(4, 2);
-  return t;
+  g.computeVertexNormals();
+  return g;
 }
 
-const top = (r: number) => 0.06 + 0.26 * (1 - r * r); // height of the pile at radius r
-
-function Scatter({ count, seed, radius, lift, geometry, children, flat = false, tint }: {
-  count: number; seed: number; radius: number; lift: number; geometry: THREE.BufferGeometry; children: React.ReactNode; flat?: boolean; tint?: [string, string];
-}) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const mesh = ref.current!;
-    const r = rng(seed);
-    const o = new THREE.Object3D();
-    const a = new THREE.Color();
-    for (let i = 0; i < count; i++) {
-      const d = Math.sqrt(r()) * radius;
-      const ang = r() * Math.PI * 2;
-      o.position.set(Math.cos(ang) * d, top(d) + lift * (0.4 + r()), Math.sin(ang) * d);
-      if (flat) o.rotation.set(Math.PI / 2 + (r() - 0.5) * 0.7, 0, r() * 6.28);
-      else o.rotation.set(Math.PI / 2 + (r() - 0.5) * 1.1, r() * 6.28, r() * 6.28);
-      const s = 0.8 + r() * 0.4;
-      o.scale.setScalar(s);
-      o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
-      if (tint) mesh.setColorAt(i, a.set(tint[0]).lerp(new THREE.Color(tint[1]), r()));
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [count, seed, radius, lift, flat, tint]);
-  return (
-    <instancedMesh ref={ref} args={[geometry, undefined, count]}>
-      {children}
-    </instancedMesh>
-  );
+function pile(o: THREE.Object3D, r: () => number, radius: number, lift: number) {
+  const d = Math.sqrt(r()) * radius;
+  const a = r() * Math.PI * 2;
+  o.position.set(Math.cos(a) * d, top(d) + lift * (0.4 + r()), Math.sin(a) * d);
 }
+const placePenne = (o: THREE.Object3D, r: () => number) => {
+  pile(o, r, 0.74, 0.05);
+  o.rotation.set(Math.PI / 2 + (r() - 0.5) * 1.1, r() * 6.28, r() * 6.28);
+  o.scale.setScalar(0.85 + r() * 0.3);
+};
+const placeFlat = (radius: number, lift: number, size: number) => (o: THREE.Object3D, r: () => number) => {
+  pile(o, r, radius, lift);
+  o.rotation.set(Math.PI / 2 + (r() - 0.5) * 0.7, 0, r() * 6.28);
+  o.scale.setScalar(size * (0.75 + r() * 0.5));
+};
+const placeChunk = (o: THREE.Object3D, r: () => number) => {
+  pile(o, r, 0.7, 0.03);
+  o.rotation.set(r() * 6, r() * 6, r() * 6);
+  o.scale.set(0.8 + r() * 0.6, 0.5 + r() * 0.4, 0.8 + r() * 0.6);
+};
+const placeLeaf = (o: THREE.Object3D, r: () => number) => {
+  pile(o, r, 0.42, 0.12);
+  o.rotation.set(-Math.PI / 2 + (r() - 0.5) * 0.6, (r() - 0.5) * 0.5, r() * 6.28);
+  o.scale.setScalar(0.85 + r() * 0.5);
+};
+const placeOlive = placeFlat(0.6, 0.1, 1);
+const placeHerb = placeFlat(0.7, 0.1, 1);
+const placeFlake = placeFlat(0.72, 0.09, 1);
 
-const PASTA_TINT: [string, string] = ['#d64e27', '#ad2f19']; // sauce-coated penne
-const HERB_TINT: [string, string] = ['#3f7a2a', '#6aa03a'];
+const PASTA_TINT = ['#de6a36', '#c4401e', '#9c2716'];
+const CHUNK_TINT = ['#c42a1c', '#8a1610'];
+const HERB_TINT = ['#2f6a22', '#5e9a34'];
+const BASIL_TINT = ['#2d6b1f', '#3f8a2a'];
+const FLAKE_TINT = ['#8e1a10', '#d8401c', '#f08a35'];
 
 export function ArrabbiataBowl({ still = false }: { still?: boolean }) {
   const g = useMemo(
     () => ({
       penne: penneGeometry(),
-      olive: new THREE.TorusGeometry(0.05, 0.026, 8, 18),
+      olive: new THREE.TorusGeometry(0.05, 0.026, 10, 20),
       herb: new THREE.IcosahedronGeometry(0.04, 0).scale(1, 0.25, 1.4),
-      ceramic: speckle(),
+      flake: new THREE.IcosahedronGeometry(0.013, 0).scale(1, 0.25, 0.7),
+      chunk: jitter(new THREE.IcosahedronGeometry(0.05, 1), 0.012, 2),
+      leaf: leafGeometry(),
+      sauce: jitter(new THREE.SphereGeometry(1, 56, 24, 0, Math.PI * 2, 0, Math.PI / 2), 0.025, 4),
+      ceramic: speckleTexture(),
     }),
     [],
   );
@@ -101,24 +100,37 @@ export function ArrabbiataBowl({ still = false }: { still?: boolean }) {
   return (
     <group rotation={[0.95, 0, 0]} scale={0.82}>
       <group ref={turn}>
-      <mesh>
-        <latheGeometry args={[bowlProfile, 64]} />
-        <meshPhysicalMaterial map={g.ceramic} roughness={0.3} clearcoat={0.7} side={THREE.DoubleSide} />
-      </mesh>
-      {/* sauce */}
-      <mesh position={[0, -0.02, 0]} scale={[0.86, 0.3, 0.86]}>
-        <sphereGeometry args={[1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial color="#a8261a" roughness={0.35} clearcoat={0.6} />
-      </mesh>
-      <Scatter count={140} seed={3} radius={0.74} lift={0.05} geometry={g.penne} tint={PASTA_TINT}>
-        <meshPhysicalMaterial roughness={0.4} clearcoat={0.5} side={THREE.DoubleSide} />
-      </Scatter>
-      <Scatter count={13} seed={11} radius={0.6} lift={0.1} geometry={g.olive} flat>
-        <meshPhysicalMaterial color="#211d1f" roughness={0.25} clearcoat={0.8} />
-      </Scatter>
-      <Scatter count={60} seed={23} radius={0.7} lift={0.1} geometry={g.herb} flat tint={HERB_TINT}>
-        <meshStandardMaterial roughness={0.7} />
-      </Scatter>
+        <mesh>
+          <latheGeometry args={[bowlProfile, 96]} />
+          <meshPhysicalMaterial map={g.ceramic} roughness={0.32} clearcoat={0.8} clearcoatRoughness={0.12} side={THREE.DoubleSide} />
+        </mesh>
+        {/* glazed rim */}
+        <mesh position={[0, 0.295, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.995, 0.024, 12, 120]} />
+          <meshPhysicalMaterial color="#6b4630" roughness={0.25} clearcoat={1} />
+        </mesh>
+        {/* sauce */}
+        <mesh geometry={g.sauce} position={[0, -0.02, 0]} scale={[0.86, 0.3, 0.86]}>
+          <meshPhysicalMaterial color="#9e2316" roughness={0.3} clearcoat={0.8} clearcoatRoughness={0.2} />
+        </mesh>
+        <Scatter count={150} seed={3} geometry={g.penne} place={placePenne} tint={PASTA_TINT}>
+          <meshPhysicalMaterial roughness={0.42} clearcoat={0.55} clearcoatRoughness={0.25} side={THREE.DoubleSide} />
+        </Scatter>
+        <Scatter count={28} seed={31} geometry={g.chunk} place={placeChunk} tint={CHUNK_TINT}>
+          <meshPhysicalMaterial roughness={0.25} clearcoat={0.9} />
+        </Scatter>
+        <Scatter count={13} seed={11} geometry={g.olive} place={placeOlive}>
+          <meshPhysicalMaterial color="#1d1719" roughness={0.22} clearcoat={0.9} />
+        </Scatter>
+        <Scatter count={45} seed={23} geometry={g.herb} place={placeHerb} tint={HERB_TINT}>
+          <meshStandardMaterial roughness={0.7} />
+        </Scatter>
+        <Scatter count={90} seed={29} geometry={g.flake} place={placeFlake} tint={FLAKE_TINT}>
+          <meshStandardMaterial roughness={0.6} />
+        </Scatter>
+        <Scatter count={6} seed={37} geometry={g.leaf} place={placeLeaf} tint={BASIL_TINT}>
+          <meshPhysicalMaterial roughness={0.45} sheen={0.5} sheenColor="#9fd27a" side={THREE.DoubleSide} />
+        </Scatter>
       </group>
     </group>
   );

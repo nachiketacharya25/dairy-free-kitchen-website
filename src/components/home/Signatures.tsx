@@ -18,7 +18,7 @@ export function Signatures() {
     <section aria-labelledby="sig-title" className="overflow-hidden bg-paper py-24 lg:py-32">
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-4 sm:px-6 lg:px-10">
         <h2 id="sig-title" className="text-[clamp(3.4rem,9vw,8rem)] leading-[0.84] text-green-deep">
-          The usual <em className="text-chili">suspects</em>
+          Straight off the <em className="text-chili">menu card</em>
         </h2>
         <Link href="/menu" className="inline-flex min-h-11 items-center font-display text-xl uppercase tracking-wide text-green underline decoration-2 underline-offset-8">
           Whole menu

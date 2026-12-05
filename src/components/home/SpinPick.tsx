@@ -39,7 +39,7 @@ export function SpinPick() {
           <h2 id="spin-title" className="text-[clamp(3.4rem,9vw,8rem)] leading-[0.84]">
             Can&apos;t decide? <em className="text-butter">Spin it.</em>
           </h2>
-          <p className="mt-6 max-w-md text-lg text-cream/80">One tap, one dish off the real menu. No take-backs. (Fine, unlimited take-backs.)</p>
+          <p className="mt-6 max-w-md text-lg text-cream/80">Tap to land on a random dish from the menu, price included.</p>
           <button type="button" onClick={spin} disabled={spinning} className={`${btn.light} mt-8 !min-h-14 !bg-butter !px-10 !text-2xl !text-green-deep`}>
             {item ? 'Spin again' : 'Spin the menu'}
           </button>
@@ -55,7 +55,7 @@ export function SpinPick() {
             {item && !spinning && <span className="sticker absolute right-4 top-4 w-20 bg-butter text-2xl text-green-deep">{formatPrice(item.price)}</span>}
           </div>
           <p aria-live="polite" className="mt-5 min-h-[2.2em] font-display text-4xl uppercase leading-[0.95] sm:text-5xl">
-            {item ? item.name : 'Your order is in there somewhere'}
+            {item ? item.name : `${pool.length} dishes on the reel`}
           </p>
           {item && !spinning && (
             <div className="mt-5 flex flex-wrap items-center gap-4 [&_button]:!bg-cream [&_button]:!text-green-deep [&_select]:!text-ink">
