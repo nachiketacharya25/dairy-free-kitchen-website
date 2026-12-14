@@ -1,8 +1,8 @@
 # The Dairy-Free Kitchen — website
 
-The website for The Dairy-Free Kitchen, a vegan restaurant in Fatehgunj, Vadodara.
+The website for The Dairy-Free Kitchen, a vegan restaurant in Fatehgunj, Vadodara. It has a full menu with prices, ingredients, allergens and dietary tags, a photo gallery, and ordering through a pre-filled WhatsApp message.
 
-It is built with Next.js 16 (App Router) and TypeScript, using Tailwind CSS 4, GSAP, Motion, anime.js and Three.js (react-three-fiber).
+It's built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4, with GSAP, Motion and Three.js for animation. All content lives in plain TypeScript files, and tests check the menu against the restaurant's printed menu card.
 
 ## Run it
 
